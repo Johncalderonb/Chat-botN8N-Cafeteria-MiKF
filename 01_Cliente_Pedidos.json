@@ -1,0 +1,1150 @@
+{
+  "name": "01 - CafeteriaMiKF Giron - Cliente Pedidos",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        300
+      ],
+      "id": "0acfd009-ba22-4cc6-ba37-151f65a12bfb",
+      "name": "Telegram Trigger",
+      "credentials": {
+        "telegramApi": {
+          "id": "Gr3ZAeZmjMKgAf7i",
+          "name": "Telegram account"
+        }
+      },
+      "webhookId": "63ea1423-9894-461f-b8ee-2f2b559aff08"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 909043913,
+          "mode": "list",
+          "cachedResultName": "USUARIOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=909043913"
+        },
+        "options": {},
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telegram_id",
+              "lookupValue": "={{ $('Normalizar Entrada').item.json.chatId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        300
+      ],
+      "id": "2c1a697a-56c5-45ad-91bf-3307c53a9ea5",
+      "name": "Verificar Usuario Existente",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 881761558,
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=881761558"
+        },
+        "options": {},
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telegram_id",
+              "lookupValue": "={{ $('Normalizar Entrada').item.json.chatId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        300
+      ],
+      "id": "8bcf5213-2be9-481f-8db0-7ad5f1e056cb",
+      "name": "Obtener Sesion",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 0,
+          "mode": "list",
+          "cachedResultName": "MENU",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        300
+      ],
+      "id": "acd97cc0-4b7d-47af-9db7-fced21ad51ba",
+      "name": "Obtener Menu Completo",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst entrada = $('Normalizar Entrada').first().json;\nconst tipoEntrada = entrada.tipo;\nlet texto, textoLower;\nif (tipoEntrada === 'callback') {\n  const cb = entrada.texto || '';\n  const mapaCallback = {\n    'cat_bebidas':'1', 'cat_comidas':'2', 'cat_snacks':'3',\n    'otro':'otro', 'montar':'montar',\n    'pago_nequi':'1', 'pago_bancolombia':'2', 'pago_efectivo':'3',\n    'ver_puntos':'puntos', 'volver_menu':'menu'\n  };\n  if (cb.startsWith('prod_')) texto = cb.replace('prod_','');\n  else if (cb.startsWith('cant_')) texto = cb.replace('cant_','');\n  else texto = mapaCallback[cb] || cb;\n} else {\n  texto = (entrada.texto || '').trim();\n}\ntextoLower = texto.toLowerCase();\n\nconst usuarioRow = $('Verificar Usuario Existente').first().json;\nconst esNuevo = typeof usuarioRow.nombre_completo === 'undefined';\nconst puntosActuales = Number(usuarioRow.puntos_lealtad) || 0;\nconst nombreUsuario = usuarioRow.nombre_completo || '';\nconst sesionRaw = $('Obtener Sesion').first().json;\nconst pantalla = sesionRaw.pantalla_actual || 'menu';\nlet carrito = [];\ntry { carrito = JSON.parse(sesionRaw.carrito_temporal || '[]'); } catch(e) { carrito = []; }\nconst productoPendiente = sesionRaw.producto_pendiente || '';\nconst menu = $input.all().map(i => i.json);\n\nfunction limpiarNumero(v) {\n  if (v === null || v === undefined) return 0;\n  const s = String(v).replace(/[^0-9]/g, '');\n  return s === '' ? 0 : parseInt(s, 10);\n}\nfunction boton(texto, data) { return { text: texto, callback_data: data }; }\n\nlet out = { mensaje:'', destino:'menu', nuevo_estado:pantalla, nuevo_carrito:JSON.stringify(carrito),\n  nuevo_producto_pendiente:productoPendiente, finalizar_pedido:false, metodo_pago:'', total:0,\n  detalles_texto:'', detalles_pedido:'', carrito:[], debe_registrar:false, nombre_registrado:'',\n  es_nuevo:esNuevo, puntos:puntosActuales, nombre:nombreUsuario, categoria:'', teclado:[] };\n\nconst MENU_TXT = '¿Qué se te antoja hoy? 😋 Elige una opción 👇';\n\nfunction construirLista(categoria) {\n  return `🍽️ *${categoria.toUpperCase()}*\\n\\nElige el producto que deseas 😋 👇`;\n}\nfunction tecladoProductos(categoria) {\n  const productos = menu.filter(p => p.categoria === categoria);\n  const filas = productos.map(p => [boton(`${p.nombre} - $${p.precio}`, `prod_${p.id_producto}`)]);\n  filas.push([boton('⬅️ Volver al menú', 'volver_menu')]);\n  return filas;\n}\n\nconst esInicio = ['/start','hola','buenas','menu','inicio'].includes(textoLower);\nconst esPuntos = textoLower === '/puntos' || textoLower === 'puntos';\n\nif (esNuevo && pantalla !== 'esperando_nombre') {\n  out.mensaje = '👋✨ ¡Hola! Bienvenid@ a *Cafetería MiKF Girón* ☕🥐\\n\\nMe encantaría conocerte 😊 ¿Cuál es tu *nombre completo*?';\n  out.nuevo_estado = 'esperando_nombre'; out.destino = 'texto';\n} else if (pantalla === 'esperando_nombre') {\n  const esComando = texto.startsWith('/') || ['hola','buenas','menu'].includes(textoLower);\n  if (texto.length > 0 && !esComando) {\n    out.debe_registrar = true; out.nombre_registrado = texto;\n    out.mensaje = `🎉 ¡Un gusto, ${texto}! Ya quedaste registrad@ en *Cafetería MiKF Girón* ☕\\n\\n` + MENU_TXT;\n    out.nuevo_estado = 'menu'; out.destino = 'texto';\n  } else {\n    out.mensaje = '😊 Escríbeme tu *nombre completo* para continuar (ejemplo: Juan Pérez).';\n    out.nuevo_estado = 'esperando_nombre'; out.destino = 'texto';\n  }\n} else if (esInicio) {\n  const saludo = nombreUsuario ? `¡Hola de nuevo, ${nombreUsuario}! 😄` : '¡Hola! 😄';\n  out.mensaje = `${saludo}\\n\\nBienvenid@ a *Cafetería MiKF Girón* ☕🥐\\n\\n` + MENU_TXT;\n  out.nuevo_estado = 'menu'; out.nuevo_carrito = '[]'; out.nuevo_producto_pendiente = ''; out.destino = 'texto';\n} else if (esPuntos) {\n  out.mensaje = `🌟 ¡${nombreUsuario || 'Hola'}! Tienes *${puntosActuales} puntos* en Cafetería MiKF Girón 🎁\\n\\n` + MENU_TXT;\n  out.nuevo_estado = 'menu'; out.destino = 'texto';\n} else if (pantalla === 'menu') {\n  let cat = null;\n  if (texto === '1' || textoLower.includes('bebida')) cat = 'bebidas';\n  else if (texto === '2' || textoLower.includes('comida')) cat = 'comidas';\n  else if (texto === '3' || textoLower.includes('snack')) cat = 'snacks';\n  if (cat) {\n    out.mensaje = construirLista(cat); out.nuevo_estado = 'categoria'; out.categoria = cat; out.destino = 'texto';\n  } else { out.mensaje = '😊 No entendí. ' + MENU_TXT; out.nuevo_estado = 'menu'; out.destino = 'texto'; }\n} else if (pantalla === 'categoria') {\n  if (textoLower.includes('volver') || textoLower === 'menu') { out.mensaje = MENU_TXT; out.nuevo_estado = 'menu'; out.destino = 'texto'; }\n  else {\n    const idProd = /^\\d+$/.test(texto) ? texto : null;\n    const prod = idProd ? menu.find(m => String(m.id_producto) === String(idProd)) : null;\n    if (prod) {\n      out.mensaje = `😋 *${prod.nombre}* — ¡excelente elección!\\n\\n¿Cuántas unidades deseas?`;\n      out.nuevo_estado = 'esperando_cantidad'; out.nuevo_producto_pendiente = prod.id_producto; out.destino = 'texto';\n    } else { out.mensaje = '😅 Elige un producto de la lista, o vuelve al menú.'; out.nuevo_estado = 'categoria'; out.destino = 'texto'; }\n  }\n} else if (pantalla === 'esperando_cantidad') {\n  const esNumeroValido = /^\\d+$/.test(texto);\n  const cantidad = esNumeroValido ? parseInt(texto) : null;\n  const prod = menu.find(m => String(m.id_producto) === String(productoPendiente));\n  if (!prod) { out.mensaje = '😅 Ups, volvamos al menú.\\n\\n' + MENU_TXT; out.nuevo_estado = 'menu'; out.nuevo_producto_pendiente=''; out.destino = 'texto'; }\n  else if (!esNumeroValido) { out.mensaje = `🔢 Solo puedo aceptar *números enteros*. Escribe solo la cantidad, por ejemplo: 3`; out.nuevo_estado = 'esperando_cantidad'; out.destino = 'texto'; }\n  else if (cantidad <= 0) { out.mensaje = '😊 Escribe una cantidad mayor a cero.'; out.nuevo_estado = 'esperando_cantidad'; out.destino = 'texto'; }\n  else if (cantidad > limpiarNumero(prod.stock)) { out.mensaje = `😔 No tenemos tantas unidades disponibles de ${prod.nombre} en este momento. Elige una cantidad menor.`; out.nuevo_estado = 'esperando_cantidad'; out.destino = 'texto'; }\n  else {\n    const ex = carrito.find(x => String(x.id_producto) === String(prod.id_producto));\n    if (ex) ex.cantidad += cantidad; else carrito.push({ id_producto: prod.id_producto, nombre: prod.nombre, precio: limpiarNumero(prod.precio), cantidad });\n    out.nuevo_carrito = JSON.stringify(carrito);\n    const totalHastaAhora = carrito.reduce((a,p)=>a+limpiarNumero(p.precio)*p.cantidad,0);\n    const resumenCarrito = carrito.map(p=>`• ${p.cantidad}x ${p.nombre}`).join('\\n');\n    out.mensaje = `✅ ¡Agregué *${cantidad}x ${prod.nombre}*! 🛒\\n\\n🧾 *Tu pedido hasta ahora:*\\n${resumenCarrito}\\n💰 Subtotal: $${totalHastaAhora}\\n\\n¿Deseas algo más?`;\n    out.nuevo_estado = 'carrito'; out.nuevo_producto_pendiente = ''; out.destino = 'texto';\n  }\n} else if (pantalla === 'carrito') {\n  if (textoLower.includes('otro') || textoLower.includes('agregar')) {\n    out.mensaje = '😋 ¡Genial! ' + MENU_TXT; out.nuevo_estado = 'menu'; out.destino = 'texto';\n  }\n  else if (textoLower.includes('montar') || textoLower.includes('finalizar')) {\n    if (carrito.length === 0) { out.mensaje = '🛒 Tu pedido está vacío.\\n\\n' + MENU_TXT; out.nuevo_estado = 'menu'; out.destino = 'texto'; }\n    else {\n      const totalC = carrito.reduce((a,p)=>a+limpiarNumero(p.precio)*p.cantidad,0);\n      const resumen = carrito.map(p=>`• ${p.cantidad}x ${p.nombre}`).join('\\n');\n      out.mensaje = `🧾 *Tu pedido:*\\n${resumen}\\n\\n💰 Total: *$${totalC}*\\n\\n¿Cómo deseas pagar?`;\n      out.nuevo_estado = 'esperando_pago'; out.destino = 'texto';\n    }\n  } else { out.mensaje = '😊 ¿Deseas agregar otro producto o montar tu pedido?'; out.nuevo_estado = 'carrito'; out.destino = 'texto'; }\n} else if (pantalla === 'esperando_pago') {\n  let metodo = null;\n  if (texto === '1' || textoLower.includes('nequi')) metodo = 'Nequi';\n  else if (texto === '2' || textoLower.includes('bancolombia')) metodo = 'Bancolombia';\n  else if (texto === '3' || textoLower.includes('efectivo')) metodo = 'Efectivo';\n  if (metodo) {\n    const sinStock = carrito.find(it => { const p = menu.find(m => String(m.id_producto)===String(it.id_producto)); return !p || limpiarNumero(p.stock) < it.cantidad; });\n    if (sinStock) { out.mensaje = `😔 Justo se agotó ${sinStock.nombre}. Empecemos de nuevo.\\n\\n` + MENU_TXT; out.nuevo_estado = 'menu'; out.nuevo_carrito='[]'; out.destino = 'texto'; }\n    else {\n      out.metodo_pago = metodo;\n      out.total = carrito.reduce((a,p)=>a+limpiarNumero(p.precio)*p.cantidad,0);\n      out.detalles_texto = carrito.map(p=>`${p.cantidad}x ${p.nombre}`).join(', ');\n      out.detalles_pedido = JSON.stringify(carrito); out.carrito = carrito;\n      out.mensaje = `💳 Procesando pago con *${metodo}*...\\n✅ ¡Pago aprobado! 🎉\\n\\n👨‍🍳 Tu pedido ya está en cocina. ¡Te avisaremos apenas cambie de estado! 🛎️`;\n      out.finalizar_pedido = true; out.nuevo_estado = 'menu'; out.nuevo_carrito='[]'; out.destino = 'texto';\n    }\n  } else { out.mensaje = '😊 Elige un método de pago.'; out.nuevo_estado = 'esperando_pago'; out.destino = 'texto'; }\n} else { out.mensaje = MENU_TXT; out.nuevo_estado = 'menu'; out.destino = 'texto'; }\n\n// --- Construir teclado dinámico según la pantalla a la que se pasó ---\nif (out.nuevo_estado === 'menu') {\n  const filas = [[ boton('🥤 Bebidas','cat_bebidas'), boton('🍔 Comidas','cat_comidas'), boton('🍟 Snacks','cat_snacks') ]];\n  if (!esNuevo) filas.push([ boton('🌟 Mis puntos','ver_puntos') ]);\n  out.teclado = filas;\n} else if (out.nuevo_estado === 'categoria' && out.categoria) {\n  out.teclado = tecladoProductos(out.categoria);\n} else if (out.nuevo_estado === 'categoria') {\n  out.teclado = [[ boton('⬅️ Volver al menú','volver_menu') ]];\n} else if (out.nuevo_estado === 'esperando_cantidad') {\n  out.teclado = [[ boton('⬅️ Cancelar','volver_menu') ]];\n} else if (out.nuevo_estado === 'carrito') {\n  out.teclado = [[ boton('➕ Agregar otro producto','otro') ], [ boton('✅ Montar pedido','montar') ]];\n} else if (out.nuevo_estado === 'esperando_pago') {\n  out.teclado = [[ boton('📱 Nequi','pago_nequi') ], [ boton('🏦 Bancolombia','pago_bancolombia') ], [ boton('💵 Efectivo','pago_efectivo') ]];\n} else {\n  out.teclado = [];\n}\n\n\nout.telegram_payload = {\n  chat_id: entrada.chatId,\n  text: out.mensaje,\n  parse_mode: 'Markdown'\n};\nif (out.teclado && out.teclado.length) {\n  out.telegram_payload.reply_markup = { inline_keyboard: out.teclado };\n}\n\nreturn [{ json: out }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ],
+      "id": "e879cb77-5cd9-4b58-9f71-197d00dc8e39",
+      "name": "Procesar Conversacion"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 881761558,
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=881761558"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_id": "={{ $('Normalizar Entrada').item.json.chatId }}",
+            "pantalla_actual": "={{ $json.nuevo_estado }}",
+            "carrito_temporal": "={{ $json.nuevo_carrito }}",
+            "producto_pendiente": "={{ $json.nuevo_producto_pendiente }}"
+          },
+          "matchingColumns": [
+            "telegram_id"
+          ],
+          "schema": [
+            {
+              "id": "telegram_id",
+              "displayName": "telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "carrito_temporal",
+              "displayName": "carrito_temporal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "producto_pendiente",
+              "displayName": "producto_pendiente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1200,
+        100
+      ],
+      "id": "1018437d-b161-44e4-8f73-525e4fe30548",
+      "name": "Actualizar Sesion",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a489e2f1-0743-4812-b8ff-285532c0a54d",
+              "leftValue": "={{ $json.debe_registrar }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        -120
+      ],
+      "id": "5e4d72c6-5354-4523-888e-9c4fe3af1d3c",
+      "name": "Debe Registrar Nombre"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d8e3d142-eec0-4202-95a7-87a73bc630ce",
+              "leftValue": "={{ $json.finalizar_pedido }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        900
+      ],
+      "id": "9a7af518-fa1b-4bef-9214-7a685e51d1c2",
+      "name": "Debe Finalizar Pedido"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 909043913,
+          "mode": "list",
+          "cachedResultName": "USUARIOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=909043913"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_id": "={{ $('Normalizar Entrada').item.json.chatId }}",
+            "nombre_completo": "={{ $json.nombre_registrado }}",
+            "puntos_lealtad": 0
+          },
+          "matchingColumns": [
+            "telegram_id"
+          ],
+          "schema": [
+            {
+              "id": "telegram_id",
+              "displayName": "telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombre_completo",
+              "displayName": "nombre_completo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "puntos_lealtad",
+              "displayName": "puntos_lealtad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1440,
+        -120
+      ],
+      "id": "917f0195-91b4-433d-8beb-978427ba07f4",
+      "name": "Registrar Usuario",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1244748216,
+          "mode": "list",
+          "cachedResultName": "PEDIDOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=1244748216"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1440,
+        900
+      ],
+      "id": "6f8c00ba-18ba-4889-9f8c-8fbb8345f001",
+      "name": "Obtener Ultimo Pedido",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const pedidos=$input.all().map(i=>i.json);const d=$('Procesar Conversacion').first().json;\nlet maxId=0;for(const p of pedidos){const n=parseInt(p.id_pedido);if(!isNaN(n)&&n>maxId)maxId=n;}\nconst a=new Date();return [{json:{id_pedido:maxId+1,total:d.total,detalles_pedido:d.detalles_pedido,detalles_texto:d.detalles_texto,carrito:d.carrito,metodo_pago:d.metodo_pago,fecha:a.toISOString().slice(0,10),hora:a.toTimeString().slice(0,5)}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1660,
+        900
+      ],
+      "id": "77e0a0b9-a583-45f8-95c3-d916f32cb9b2",
+      "name": "Generar Id Pedido"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1244748216,
+          "mode": "list",
+          "cachedResultName": "PEDIDOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=1244748216"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_pedido": "={{ $json.id_pedido }}",
+            "id_usuario": "={{ $('Normalizar Entrada').item.json.chatId }}",
+            "detalles_pedido": "={{ $json.detalles_pedido }}",
+            "total_pago": "={{ $json.total }}",
+            "estado": "Recibido",
+            "fecha": "={{ $json.fecha }}",
+            "hora": "={{ $json.hora }}",
+            "metodo_pago": "={{ $json.metodo_pago }}"
+          },
+          "schema": [
+            {
+              "id": "id_pedido",
+              "displayName": "id_pedido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id_usuario",
+              "displayName": "id_usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detalles_pedido",
+              "displayName": "detalles_pedido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_pago",
+              "displayName": "total_pago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hora",
+              "displayName": "hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "metodo_pago",
+              "displayName": "metodo_pago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1880,
+        900
+      ],
+      "id": "86c0ca2b-6299-40b7-a5e8-c29a0fc855c6",
+      "name": "Crear Pedido",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function limpiarNumero(v){if(v==null)return 0;const s=String(v).replace(/[^0-9]/g,'');return s===''?0:parseInt(s,10);}\nconst d=$('Generar Id Pedido').first().json;const mi=$('Obtener Menu Completo').all().map(i=>i.json);\nreturn d.carrito.map(p=>{const pr=mi.find(m=>String(m.id_producto)===String(p.id_producto));return {json:{id_producto:p.id_producto,stock:limpiarNumero(pr.stock)-Number(p.cantidad)}};});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        780
+      ],
+      "id": "2e82b8b0-6cdf-47ba-9bce-c50fbea9801f",
+      "name": "Preparar Descuento Stock"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 0,
+          "mode": "list",
+          "cachedResultName": "MENU",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_producto": "={{ $json.id_producto }}",
+            "stock": "={{ $json.stock }}"
+          },
+          "matchingColumns": [
+            "id_producto"
+          ],
+          "schema": [
+            {
+              "id": "id_producto",
+              "displayName": "id_producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stock",
+              "displayName": "stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2320,
+        780
+      ],
+      "id": "ee01d824-ece6-418c-af29-a0a790669ad3",
+      "name": "Actualizar Stock Menu",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 909043913,
+          "mode": "list",
+          "cachedResultName": "USUARIOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=909043913"
+        },
+        "options": {},
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telegram_id",
+              "lookupValue": "={{ $('Normalizar Entrada').item.json.chatId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2100,
+        1020
+      ],
+      "id": "4a0c5d3d-2ac6-4c99-a39d-61a47e5d5d7f",
+      "name": "Obtener Usuario Actual",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const u=$input.first().json;return [{json:{puntos_nuevos:(Number(u.puntos_lealtad)||0)+10}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        1020
+      ],
+      "id": "3cb0ee60-ff3a-4967-8ff9-9578b38e3b07",
+      "name": "Sumar 10 Puntos"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 909043913,
+          "mode": "list",
+          "cachedResultName": "USUARIOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=909043913"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_id": "={{ $('Normalizar Entrada').item.json.chatId }}",
+            "puntos_lealtad": "={{ $json.puntos_nuevos }}"
+          },
+          "matchingColumns": [
+            "telegram_id"
+          ],
+          "schema": [
+            {
+              "id": "telegram_id",
+              "displayName": "telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "puntos_lealtad",
+              "displayName": "puntos_lealtad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2540,
+        1020
+      ],
+      "id": "b4f079e7-9c1d-4952-a610-4caa4c51c49a",
+      "name": "Actualizar Puntos Usuario",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8697144772:AAFW_iuQ_Owdjxevd8m-cH_Lqn5TiN2xtL8/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.telegram_payload }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2760,
+        1020
+      ],
+      "id": "397f735d-ce5b-453b-b3b0-f52ebfc9af76",
+      "name": "Notificar Confirmacion Cliente"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8893006975:AAHCXm5hPeJfNy6WDZCXg5y1fRhN2cPveQg/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.telegram_payload }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2980,
+        1020
+      ],
+      "id": "8a487463-9a76-4191-8a11-93d2f4905631",
+      "name": "Notificar Pedido a Cocina"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8697144772:AAFW_iuQ_Owdjxevd8m-cH_Lqn5TiN2xtL8/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.telegram_payload }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        300
+      ],
+      "id": "fddf5950-e4e4-48bb-8059-47f67349aa01",
+      "name": "Enviar Respuesta"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\nlet tipo, texto, chatId, callbackQueryId;\nif (body.callback_query) {\n  tipo = 'callback';\n  texto = body.callback_query.data || '';\n  chatId = body.callback_query.message.chat.id;\n  callbackQueryId = body.callback_query.id;\n} else {\n  tipo = 'mensaje';\n  texto = (body.message && body.message.text) ? body.message.text : '';\n  chatId = body.message.chat.id;\n  callbackQueryId = '';\n}\nreturn [{ json: { tipo, texto, chatId, callbackQueryId } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "id": "a278cbf2efab4e619c1085084bef28ea",
+      "name": "Normalizar Entrada"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0e0fe9ea917f46b9bd31fe20ed94f70a",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "callback",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        460,
+        460
+      ],
+      "id": "8e576c70d5d245c2afe8e8033d7bba7a",
+      "name": "Es Callback"
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $json.callbackQueryId }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        700,
+        460
+      ],
+      "id": "6324734be8a64528884a86f47ac51fdf",
+      "name": "Responder Callback",
+      "credentials": {
+        "telegramApi": {
+          "id": "Gr3ZAeZmjMKgAf7i",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const idPedido = $('Generar Id Pedido').item.json.id_pedido;\nconst detalles = $('Generar Id Pedido').item.json.detalles_texto;\nconst total = $('Generar Id Pedido').item.json.total;\nconst metodo = $('Generar Id Pedido').item.json.metodo_pago;\nconst puntos = $('Sumar 10 Puntos').item.json.puntos_nuevos;\nconst chatId = $('Normalizar Entrada').item.json.chatId;\nconst texto = `🎉 *¡Pedido #${idPedido} confirmado!* ☕\\n\\n${detalles}\\n💰 Total: $${total}\\n💳 ${metodo}\\n\\n🌟 +10 puntos ¡Ahora tienes ${puntos}!`;\nconst payload = {\n  chat_id: chatId,\n  text: texto,\n  parse_mode: 'Markdown',\n  reply_markup: { inline_keyboard: [[{ text: '🏠 Menú principal', callback_data: 'volver_menu' }]] }\n};\nreturn [{ json: { telegram_payload: payload } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        700
+      ],
+      "id": "dc0a0f2c367d42fe885563953b7a0b62",
+      "name": "Preparar Mensaje Confirmacion"
+    },
+    {
+      "parameters": {
+        "jsCode": "const idPedido = $('Generar Id Pedido').item.json.id_pedido;\nconst detalles = $('Generar Id Pedido').item.json.detalles_texto;\nconst total = $('Generar Id Pedido').item.json.total;\nconst metodo = $('Generar Id Pedido').item.json.metodo_pago;\nconst nombreCliente = $('Procesar Conversacion').first().json.nombre || 'Cliente';\nconst texto = `🔔 *¡NUEVO PEDIDO!* #${idPedido} 🎉\\n\\n👤 Cliente: ${nombreCliente}\\n${detalles}\\n💰 Total: $${total}\\n💳 ${metodo} ✅\\n\\n👨‍🍳 Toca el botón para gestionarlo.`;\nconst payload = { chat_id: '608338361', text: texto, parse_mode: 'Markdown',\n  reply_markup: { inline_keyboard: [[{ text: '📦 Ver pedido #' + idPedido, callback_data: 'ped_' + idPedido }]] } };\nreturn [{ json: { telegram_payload: payload } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3340,
+        700
+      ],
+      "id": "3a70bf8813e04937a218c0f1fc5d03e0",
+      "name": "Preparar Notificacion Cocina"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Usuario Existente": {
+      "main": [
+        [
+          {
+            "node": "Obtener Sesion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Sesion": {
+      "main": [
+        [
+          {
+            "node": "Obtener Menu Completo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Menu Completo": {
+      "main": [
+        [
+          {
+            "node": "Procesar Conversacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Procesar Conversacion": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Sesion",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enviar Respuesta",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Debe Registrar Nombre",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Debe Finalizar Pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Debe Registrar Nombre": {
+      "main": [
+        [
+          {
+            "node": "Registrar Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Debe Finalizar Pedido": {
+      "main": [
+        [
+          {
+            "node": "Obtener Ultimo Pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Obtener Ultimo Pedido": {
+      "main": [
+        [
+          {
+            "node": "Generar Id Pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar Id Pedido": {
+      "main": [
+        [
+          {
+            "node": "Crear Pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Descuento Stock": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Stock Menu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Pedido": {
+      "main": [
+        [
+          {
+            "node": "Preparar Descuento Stock",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Obtener Usuario Actual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Usuario Actual": {
+      "main": [
+        [
+          {
+            "node": "Sumar 10 Puntos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sumar 10 Puntos": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Puntos Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar Puntos Usuario": {
+      "main": [
+        [
+          {
+            "node": "Preparar Mensaje Confirmacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar Confirmacion Cliente": {
+      "main": [
+        [
+          {
+            "node": "Preparar Notificacion Cocina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Entrada": {
+      "main": [
+        [
+          {
+            "node": "Verificar Usuario Existente",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Es Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es Callback": {
+      "main": [
+        [
+          {
+            "node": "Responder Callback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Preparar Mensaje Confirmacion": {
+      "main": [
+        [
+          {
+            "node": "Notificar Confirmacion Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Notificacion Cocina": {
+      "main": [
+        [
+          {
+            "node": "Notificar Pedido a Cocina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

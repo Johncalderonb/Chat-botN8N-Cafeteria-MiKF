@@ -1,0 +1,129 @@
+{
+  "name": "03 - CafeteriaMiKF Giron - Reporte Diario",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 0 23 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "23588657-7e4f-4a13-b72e-87cda7ae7984",
+      "name": "Disparador Diario 11PM"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1244748216,
+          "mode": "list",
+          "cachedResultName": "PEDIDOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=1244748216"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        0
+      ],
+      "id": "8e777b99-d582-422a-9561-6c3c4db02774",
+      "name": "Obtener Pedidos de Hoy",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const todos = $input.all().map(i => i.json).filter(p => p.id_pedido);\nconst hoy = new Date().toISOString().slice(0,10);\nconst pedidos = todos.filter(p => p.fecha === hoy);\nif (pedidos.length === 0) {\n  const mensajeVacio = '📊 Reporte del día - Cafetería MiKF Girón\\n\\nNo se registraron pedidos hoy.';\n  const payloadVacio = { chat_id: '608338361', text: mensajeVacio, parse_mode: 'Markdown' };\n  return [{ json: { mensaje: mensajeVacio, telegram_payload: payloadVacio } }];\n}\nlet totalVendido = 0;\nconst conteoProductos = {};\nconst conteoHoras = {};\nfor (const p of pedidos) {\n  totalVendido += Number(p.total_pago) || 0;\n  let detalle = [];\n  try { detalle = JSON.parse(p.detalles_pedido || '[]'); } catch(e) { detalle = []; }\n  for (const item of detalle) {\n    conteoProductos[item.nombre] = (conteoProductos[item.nombre] || 0) + Number(item.cantidad);\n  }\n  if (p.hora) {\n    const hora = String(p.hora).split(':')[0];\n    conteoHoras[hora] = (conteoHoras[hora] || 0) + 1;\n  }\n}\nconst productoEstrella = Object.entries(conteoProductos).sort((a,b) => b[1]-a[1])[0];\nconst horaPico = Object.entries(conteoHoras).sort((a,b) => b[1]-a[1])[0];\nconst mensaje = `📊 *Reporte del día - Cafetería MiKF Girón*\\n\\n`\n  + `🧾 Pedidos totales: ${pedidos.length}\\n`\n  + `💰 Total vendido: $${totalVendido}\\n`\n  + (productoEstrella ? `⭐ Producto estrella: ${productoEstrella[0]} (${productoEstrella[1]} unidades)\\n` : '')\n  + (horaPico ? `⏰ Hora pico: ${horaPico[0]}:00h (${horaPico[1]} pedidos)` : '');\nconst payload = { chat_id: '608338361', text: mensaje, parse_mode: 'Markdown' };\nreturn [{ json: { mensaje, telegram_payload: payload } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "01b6b1ba-ba9c-4fbd-b1b9-67c391198543",
+      "name": "Calcular Metricas del Dia"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8893006975:AAHCXm5hPeJfNy6WDZCXg5y1fRhN2cPveQg/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.telegram_payload }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "17123af9-c533-49ae-8701-a26b1c7d862c",
+      "name": "Enviar Reporte a Administrador"
+    }
+  ],
+  "connections": {
+    "Disparador Diario 11PM": {
+      "main": [
+        [
+          {
+            "node": "Obtener Pedidos de Hoy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Pedidos de Hoy": {
+      "main": [
+        [
+          {
+            "node": "Calcular Metricas del Dia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular Metricas del Dia": {
+      "main": [
+        [
+          {
+            "node": "Enviar Reporte a Administrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

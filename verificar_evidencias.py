@@ -6,6 +6,9 @@ Uso: coloca este archivo junto a la carpeta 'evidencias/' y ejecútalo con:
 import os
 
 ESPERADAS = {
+    "workflows": [
+        "01-flujo-cliente.png", "02-flujo-cocina.png", "03-flujo-notificaciones.png",
+    ],
     "cliente": [
         "01-registro-nombre.png", "02-menu-principal.png", "03-categoria.png",
         "04-cantidad.png", "05-agregado-carrito.png", "06-segundo-producto.png",

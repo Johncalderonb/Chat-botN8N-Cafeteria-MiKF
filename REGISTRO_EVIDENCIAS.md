@@ -18,6 +18,10 @@ Code, Obsidian, o al convertirlo a PDF/Word).
 tu-repositorio/
 ├── REGISTRO_EVIDENCIAS.md   <- este archivo
 └── evidencias/
+    ├── workflows/
+    │   ├── 01-flujo-cliente.png
+    │   ├── 02-flujo-cocina.png
+    │   └── 03-flujo-notificaciones.png
     ├── cliente/
     │   ├── 01-registro-nombre.png
     │   ├── 02-menu-principal.png
@@ -60,6 +64,16 @@ archivo para nada más que revisar el resultado final.
 | **01 - Cliente Pedidos** | Conversación con el cliente: registro, menú, carrito, pago simulado, notificación a cocina |
 | **02 - Cocina Estados** | Panel de gestión: pedidos pendientes, historial, cambio de estado, inventario, puntos |
 | **03 - Reporte Diario** | Reporte automático de ventas al final del día |
+
+Para cada workflow, abre el canvas en n8n, acomoda los nodos de forma que se
+vea todo el recorrido sin cruces (puedes usar el botón de auto-organizar o
+acomodarlos a mano), y toma una captura de pantalla completa.
+
+| # | Flujo | Captura |
+|---|---|---|
+| 1.1 | **Flujo del CLIENTE** — desde el Telegram Trigger hasta la notificación a cocina | ![Flujo cliente](evidencias/workflows/01-flujo-cliente.png) |
+| 1.2 | **Flujo de COCINA** — desde el Telegram Trigger hasta la notificación de cambio de estado al cliente | ![Flujo cocina](evidencias/workflows/02-flujo-cocina.png) |
+| 1.3 | **Flujo de NOTIFICACIONES** — el reporte diario automático (workflow 03) | ![Flujo notificaciones](evidencias/workflows/03-flujo-notificaciones.png) |
 
 ---
 

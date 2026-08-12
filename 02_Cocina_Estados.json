@@ -1,0 +1,630 @@
+{
+  "name": "02 - CafeteriaMiKF Giron - Cocina Estados",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        300
+      ],
+      "id": "a67a7f9b-d23a-4530-8cf3-9cb5c54f9275",
+      "name": "Telegram Trigger Cocina",
+      "credentials": {
+        "telegramApi": {
+          "id": "0W2Gk0KNB8DZh5hv",
+          "name": "Telegram account 2"
+        }
+      },
+      "webhookId": "6be0d531-9666-4e37-9934-177acb86e1c0"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1244748216,
+          "mode": "list",
+          "cachedResultName": "PEDIDOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=1244748216"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        300
+      ],
+      "id": "15262412-8500-4884-83fe-c54331750205",
+      "name": "Obtener Pedidos Completo",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 909043913,
+          "mode": "list",
+          "cachedResultName": "USUARIOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=909043913"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        300
+      ],
+      "id": "8cc4d899-a03f-4cd8-a44b-2850fe691707",
+      "name": "Obtener Usuarios Completo",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst entrada = $('Normalizar Entrada Cocina').first().json;\nconst tipoEntrada = entrada.tipo;\nlet texto, txtL;\nif (tipoEntrada === 'callback') {\n  const cb = entrada.texto || '';\n  const mapaCallback = { 'menu_cocina':'menu', 'ver_pendientes':'1', 'ver_historial':'2', 'ver_puntos':'3', 'ver_inventario':'4' };\n  if (cb.startsWith('ped_')) texto = '#' + cb.replace('ped_','');\n  else if (cb.startsWith('estado_')) {\n    const partes = cb.split('_'); // estado_<id>_<codigo>\n    texto = partes[1] + ':' + partes[2];\n  } else texto = mapaCallback[cb] || cb;\n} else {\n  texto = (entrada.texto || '').trim();\n}\ntxtL = texto.toLowerCase();\n\nconst pedidos = $('Obtener Pedidos Completo').all().map(i => i.json).filter(p => p.id_pedido);\nconst usuarios = $('Obtener Usuarios Completo').all().map(i => i.json).filter(u => u.telegram_id);\nconst menuProductos = $input.all().map(i => i.json).filter(p => p.id_producto);\n\nfunction fmtDetalle(raw) {\n  try { const arr = JSON.parse(raw || '[]'); return arr.map(p => p.cantidad + 'x ' + p.nombre).join(', '); }\n  catch(e) { return raw; }\n}\nfunction nombreCliente(idUsuario) {\n  const u = usuarios.find(x => String(x.telegram_id) === String(idUsuario));\n  return u && u.nombre_completo ? u.nombre_completo : 'Cliente';\n}\nfunction boton(texto, data) { return { text: texto, callback_data: data }; }\n\nlet out = { mensaje:'', notificar_cliente:false, cliente_chat_id:'', nuevo_estado_pedido:'', id_pedido_cambiado:'', es_entrega_final:false, teclado:[] };\n\nconst MENU = '👋 *Panel de Cocina* — Cafetería MiKF Girón 👨‍🍳\\n\\n¿Qué deseas hacer? 👇';\nconst tecladoMenu = [\n  [ boton('📋 Pedidos Pendientes','ver_pendientes') ],\n  [ boton('📜 Historial de Pedidos','ver_historial') ],\n  [ boton('🌟 Puntos de Clientes','ver_puntos') ],\n  [ boton('📦 Inventario','ver_inventario') ]\n];\nconst volverTeclado = [[ boton('🏠 Menú principal','menu_cocina') ]];\n\nconst esInicio = ['/start','hola','buenas','menu','/pedidos','inicio'].includes(txtL);\n\nif (esInicio) {\n  out.mensaje = MENU; out.teclado = tecladoMenu;\n\n} else if (texto === '1') {\n  const pend = pedidos.filter(p => p.estado !== 'Entregado');\n  if (pend.length === 0) { out.mensaje = '✅ ¡No hay pedidos pendientes! 🎉'; out.teclado = volverTeclado; }\n  else {\n    out.mensaje = `📋 *Pedidos pendientes* (${pend.length}):`;\n    out.teclado = pend.slice(0, 15).map(p => [ boton(`📦 #${p.id_pedido} — ${nombreCliente(p.id_usuario)} — ${p.estado}`, `ped_${p.id_pedido}`) ]);\n    out.teclado.push([ boton('🏠 Menú principal','menu_cocina') ]);\n  }\n\n} else if (texto === '2') {\n  const ord = [...pedidos].sort((a,b) => Number(b.id_pedido) - Number(a.id_pedido)).slice(0, 15);\n  if (ord.length === 0) { out.mensaje = '📭 Todavía no hay pedidos.'; out.teclado = volverTeclado; }\n  else {\n    out.mensaje = `📜 *Últimos ${ord.length} pedidos:*`;\n    out.teclado = ord.map(p => [ boton(`📦 #${p.id_pedido} — ${nombreCliente(p.id_usuario)} — ${p.estado}`, `ped_${p.id_pedido}`) ]);\n    out.teclado.push([ boton('🏠 Menú principal','menu_cocina') ]);\n  }\n\n} else if (texto === '3') {\n  if (usuarios.length === 0) { out.mensaje = '📭 No hay clientes registrados.'; }\n  else {\n    const ord = [...usuarios].sort((a,b) => (Number(b.puntos_lealtad)||0) - (Number(a.puntos_lealtad)||0));\n    out.mensaje = '🌟 *Puntos de clientes:*\\n\\n' + ord.map(u => '• ' + (u.nombre_completo || 'Cliente') + ': ' + (u.puntos_lealtad || 0) + ' pts').join('\\n');\n  }\n  out.teclado = volverTeclado;\n\n} else if (texto === '4') {\n  if (menuProductos.length === 0) { out.mensaje = '📭 El menú está vacío.'; }\n  else {\n    const categorias = [...new Set(menuProductos.map(p => p.categoria))];\n    let m = '📦 *Inventario actual:*\\n\\n';\n    for (const cat of categorias) {\n      m += '*' + cat.toUpperCase() + '*\\n';\n      for (const p of menuProductos.filter(x => x.categoria === cat)) m += '• ' + p.nombre + ': ' + p.stock + ' unidades\\n';\n      m += '\\n';\n    }\n    out.mensaje = m;\n  }\n  out.teclado = volverTeclado;\n\n} else if (/^#\\d+$/.test(texto)) {\n  const idP = texto.replace('#','');\n  const pedido = pedidos.find(x => String(x.id_pedido) === idP);\n  if (!pedido) { out.mensaje = `😅 No encontré el pedido #${idP}.`; out.teclado = volverTeclado; }\n  else {\n    out.mensaje = `📦 *Pedido #${pedido.id_pedido}*\\n\\n👤 Cliente: ${nombreCliente(pedido.id_usuario)}\\n📝 ${fmtDetalle(pedido.detalles_pedido)}\\n💰 Total: $${pedido.total_pago}\\n💳 Pago: ${pedido.metodo_pago || '-'}\\n📌 Estado actual: *${pedido.estado}*`;\n    const filas = [];\n    if (pedido.estado !== 'Entregado') {\n      filas.push([ boton('👨‍🍳 Preparación', `estado_${pedido.id_pedido}_1`) ]);\n      filas.push([ boton('🛵 En camino', `estado_${pedido.id_pedido}_2`) ]);\n      filas.push([ boton('✅ Entregado', `estado_${pedido.id_pedido}_3`) ]);\n    }\n    filas.push([ boton('⬅️ Ver pendientes','ver_pendientes'), boton('🏠 Menú','menu_cocina') ]);\n    out.teclado = filas;\n  }\n\n} else if (/^\\d+:(1|2|3)$/i.test(txtL)) {\n  const [idP, cod] = txtL.split(':');\n  const mapa = { '1':'Preparación', '2':'En camino', '3':'Entregado' };\n  const nuevo = mapa[cod];\n  const pedido = pedidos.find(x => String(x.id_pedido) === String(idP));\n  if (!pedido) { out.mensaje = `😅 No encontré el pedido #${idP}.`; out.teclado = volverTeclado; }\n  else {\n    out.mensaje = `✅ ¡Pedido #${idP} actualizado a *${nuevo}*! 📲 El cliente ya fue notificado.`;\n    out.teclado = volverTeclado;\n    out.notificar_cliente = true; out.cliente_chat_id = pedido.id_usuario; out.nuevo_estado_pedido = nuevo; out.id_pedido_cambiado = idP;\n    out.es_entrega_final = (nuevo === 'Entregado');\n  }\n\n} else { out.mensaje = '😊 No entendí.\\n\\n' + MENU; out.teclado = tecladoMenu; }\n\nout.telegram_payload = {\n  chat_id: entrada.chatId,\n  text: out.mensaje,\n  parse_mode: 'Markdown'\n};\nif (out.teclado && out.teclado.length) {\n  out.telegram_payload.reply_markup = { inline_keyboard: out.teclado };\n}\n\nreturn [{ json: out }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ],
+      "id": "d7b6abd5-904e-4644-9cdd-fd2e8c4db474",
+      "name": "Procesar Cocina"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "963b5679-e48c-431d-bc0f-b5afc5651fad",
+              "leftValue": "={{ $json.notificar_cliente }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        560
+      ],
+      "id": "b678883e-2129-41dd-b7a9-46d2db809ed8",
+      "name": "Debe Notificar Cliente"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1244748216,
+          "mode": "list",
+          "cachedResultName": "PEDIDOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=1244748216"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_pedido": "={{ $json.id_pedido_cambiado }}",
+            "estado": "={{ $json.nuevo_estado_pedido }}"
+          },
+          "matchingColumns": [
+            "id_pedido"
+          ],
+          "schema": [
+            {
+              "id": "id_pedido",
+              "displayName": "id_pedido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1180,
+        560
+      ],
+      "id": "8a295374-4503-4c0e-8016-2c0ab752ef1a",
+      "name": "Actualizar Estado Pedido",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8697144772:AAFW_iuQ_Owdjxevd8m-cH_Lqn5TiN2xtL8/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.telegram_payload }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        560
+      ],
+      "id": "c41a0757-1511-4383-8aec-1dbfc498b0fa",
+      "name": "Notificar Cambio a Cliente"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8893006975:AAHCXm5hPeJfNy6WDZCXg5y1fRhN2cPveQg/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.telegram_payload }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        300
+      ],
+      "id": "6c7ae491-9ada-4d2e-8be6-4c3e66a5bb01",
+      "name": "Enviar Respuesta Cocina"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 0,
+          "mode": "list",
+          "cachedResultName": "MENU",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        660,
+        460
+      ],
+      "id": "8cc4d899-a03f-4cd8-a44b-2850fe69inv1",
+      "name": "Obtener Menu Cocina",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "99ca1c922aea441580b81cc442fd06f5",
+              "leftValue": "={{ $('Procesar Cocina').item.json.es_entrega_final }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1620,
+        660
+      ],
+      "id": "bfb8030edbcc4a23a1d79cb38366313a",
+      "name": "Es Entrega Final"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4",
+          "mode": "list",
+          "cachedResultName": "CafeteriaMiKF_Giron_BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 909043913,
+          "mode": "list",
+          "cachedResultName": "USUARIOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit#gid=909043913"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telegram_id",
+              "lookupValue": "={{ $('Procesar Cocina').item.json.cliente_chat_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1860,
+        600
+      ],
+      "id": "8a295374-4503-4c0e-8016-2c0ab752pts1",
+      "name": "Obtener Puntos Para Agradecer",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zDBqeYV27F173GSE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8697144772:AAFW_iuQ_Owdjxevd8m-cH_Lqn5TiN2xtL8/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.telegram_payload }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2100,
+        600
+      ],
+      "id": "c41a0757-1511-4383-8aec-1dbfc498agr1",
+      "name": "Enviar Agradecimiento Cliente"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\nlet tipo, texto, chatId, callbackQueryId;\nif (body.callback_query) {\n  tipo = 'callback';\n  texto = body.callback_query.data || '';\n  chatId = body.callback_query.message.chat.id;\n  callbackQueryId = body.callback_query.id;\n} else {\n  tipo = 'mensaje';\n  texto = (body.message && body.message.text) ? body.message.text : '';\n  chatId = body.message.chat.id;\n  callbackQueryId = '';\n}\nreturn [{ json: { tipo, texto, chatId, callbackQueryId } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "id": "e3deb05554de402899c4c4ed78aae4b1",
+      "name": "Normalizar Entrada Cocina"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f714b57de92a4c0d8dea652c2a9a6f75",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "callback",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        460,
+        460
+      ],
+      "id": "ac425078a4754df8b84cb145486a9dd9",
+      "name": "Es Callback Cocina"
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $json.callbackQueryId }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        700,
+        460
+      ],
+      "id": "f9fc5b6307a0472b8483255a59ef0f9c",
+      "name": "Responder Callback Cocina",
+      "credentials": {
+        "telegramApi": {
+          "id": "0W2Gk0KNB8DZh5hv",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const idPedido = $('Procesar Cocina').item.json.id_pedido_cambiado;\nconst nuevoEstado = $('Procesar Cocina').item.json.nuevo_estado_pedido;\nconst chatId = $('Procesar Cocina').item.json.cliente_chat_id;\nconst texto = `🛎️ ¡Hola! Tu pedido *#${idPedido}* en Cafetería MiKF Girón cambió de estado:\\n\\n➡️ *${nuevoEstado}* 😊`;\nreturn [{ json: { telegram_payload: { chat_id: chatId, text: texto, parse_mode: 'Markdown' } } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        560
+      ],
+      "id": "f3f7c72d46a547989436ceceea621b64",
+      "name": "Preparar Mensaje Cambio Estado"
+    },
+    {
+      "parameters": {
+        "jsCode": "const idPedido = $('Procesar Cocina').item.json.id_pedido_cambiado;\nconst chatId = $('Procesar Cocina').item.json.cliente_chat_id;\nconst puntos = $json.puntos_lealtad || 0;\nconst texto = `🎉 ¡Tu pedido #${idPedido} fue entregado! 😋\\n\\nGracias por tu compra en *Cafetería MiKF Girón* ☕\\n🌟 Tienes ${puntos} puntos acumulados.\\n\\n¡Esperamos verte muy pronto! Vuelve a elegirnos cuando quieras 💛`;\nconst payload = { chat_id: chatId, text: texto, parse_mode: 'Markdown',\n  reply_markup: { inline_keyboard: [[{ text: '🥤 Hacer otro pedido', callback_data: 'volver_menu' }]] } };\nreturn [{ json: { telegram_payload: payload } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        600
+      ],
+      "id": "878f65601caa4297b3153a174a06500f",
+      "name": "Preparar Mensaje Agradecimiento"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger Cocina": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Entrada Cocina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Pedidos Completo": {
+      "main": [
+        [
+          {
+            "node": "Obtener Usuarios Completo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Usuarios Completo": {
+      "main": [
+        [
+          {
+            "node": "Obtener Menu Cocina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Procesar Cocina": {
+      "main": [
+        [
+          {
+            "node": "Enviar Respuesta Cocina",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Debe Notificar Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Debe Notificar Cliente": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Estado Pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Actualizar Estado Pedido": {
+      "main": [
+        [
+          {
+            "node": "Preparar Mensaje Cambio Estado",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Es Entrega Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Menu Cocina": {
+      "main": [
+        [
+          {
+            "node": "Procesar Cocina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es Entrega Final": {
+      "main": [
+        [
+          {
+            "node": "Obtener Puntos Para Agradecer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Obtener Puntos Para Agradecer": {
+      "main": [
+        [
+          {
+            "node": "Preparar Mensaje Agradecimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Entrada Cocina": {
+      "main": [
+        [
+          {
+            "node": "Obtener Pedidos Completo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Es Callback Cocina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es Callback Cocina": {
+      "main": [
+        [
+          {
+            "node": "Responder Callback Cocina",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Preparar Mensaje Cambio Estado": {
+      "main": [
+        [
+          {
+            "node": "Notificar Cambio a Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Mensaje Agradecimiento": {
+      "main": [
+        [
+          {
+            "node": "Enviar Agradecimiento Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
