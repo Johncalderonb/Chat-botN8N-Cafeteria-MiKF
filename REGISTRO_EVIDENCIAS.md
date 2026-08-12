@@ -42,6 +42,9 @@ tu-repositorio/
 
 ## 1. Arquitectura del proyecto
 
+enlace del documento sheets que aloja la informacion de cada flujo de trabajo
+https://docs.google.com/spreadsheets/d/1z2AEHJf-chLr8MpPJO5zlMO8ZDDs9YUpd3Ls6EE5IH4/edit?gid=1244748216#gid=1244748216
+
 | Workflow | Función |
 |---|---|
 | **01 - Cliente Pedidos** | Conversación con el cliente: registro, menú, carrito, pago simulado, notificación a cocina |
