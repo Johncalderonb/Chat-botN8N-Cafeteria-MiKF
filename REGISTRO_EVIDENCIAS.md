@@ -1,18 +1,7 @@
-# Registro de Evidencias — DeliveryBot Cafetería MiKF Girón
+# Registro de Evidencias — ChatBot Cafetería MiKF Girón
 
-**Proyecto:** Proyecto_DeliveryBot_CalderonBarragan
+**Proyecto:** Proyecto_ChatBot_CalderonBarragan
 **Autor:** John Faver Calderón Barragán
-**Fecha de la prueba:** _[completar]_
-
-## Cómo cargar las capturas (léelo primero)
-
-Este documento **ya tiene todas las imágenes referenciadas** con una ruta y
-un nombre de archivo fijo. No necesitas editar el markdown: solo debes
-crear la carpeta `evidencias/` junto a este archivo, y dentro tres
-subcarpetas (`cliente/`, `cocina/`, `sheets/`). Guarda cada captura con el
-nombre EXACTO que se indica debajo de cada punto — apenas el archivo exista
-con ese nombre, la imagen aparece sola al abrir el `.md` (en GitHub, VS
-Code, Obsidian, o al convertirlo a PDF/Word).
 
 ```
 tu-repositorio/
@@ -50,12 +39,6 @@ tu-repositorio/
         ├── 03-usuarios.png
         └── 04-sessions.png
 ```
-
-**Tip:** si tu editor lo permite, arrastra las capturas directo a la
-carpeta correspondiente y solo renómbralas — no hace falta abrir este
-archivo para nada más que revisar el resultado final.
-
----
 
 ## 1. Arquitectura del proyecto
 
@@ -122,17 +105,14 @@ acomodarlos a mano), y toma una captura de pantalla completa.
 
 ---
 
-## 5. Reporte diario automático (opcional)
+## 5. Reporte diario automático
 
-Si se ejecuta manualmente el workflow `03 - Reporte Diario`, guarda la
-captura como `evidencias/sheets/05-reporte-diario.png` y descomenta la
-siguiente línea quitando el `<!--` y `-->`:
-
-<!-- ![Reporte diario](evidencias/sheets/05-reporte-diario.png) -->
+![Reporte diario](evidencias/sheets/05-reporte-diario.png)
 
 ---
 
 ## 6. Conclusiones
 
-_[Espacio para redactar una breve conclusión sobre el funcionamiento del
-sistema, dificultades encontradas y aprendizajes.]_
+Realizar este chatbot por medio de la plataforma N8N presento un reto ya que la integracion de los elementos, fallo en direfentes
+puntos, al no tener la ruta clara especificada para cada flujo no se veia reflejada la conversacion de manera fluida, luego de encontrar
+los puntos claves para entender y estructurar las conexiones ya fue dando una forma mas real a la necesidad, excelente ejercicio de trabajo.

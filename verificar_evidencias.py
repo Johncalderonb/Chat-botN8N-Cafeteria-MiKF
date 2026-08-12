@@ -22,7 +22,7 @@ ESPERADAS = {
         "10-puntos-clientes.png",
     ],
     "sheets": [
-        "01-menu.png", "02-pedidos.png", "03-usuarios.png", "04-sessions.png",
+        "01-menu.png", "02-pedidos.png", "03-usuarios.png", "04-sessions.png", "05-reporte-diario.png",
     ],
 }
 
